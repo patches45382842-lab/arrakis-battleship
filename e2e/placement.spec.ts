@@ -39,3 +39,15 @@ test('start is disabled until the whole fleet is placed', async ({ page }) => {
   await page.getByRole('button', { name: 'Clear' }).click()
   await expect(start).toBeDisabled()
 })
+
+test('clicking a placed ship rotates it, even when that ship is selected', async ({ page }) => {
+  await page.goto('/')
+  const status = page.locator('.placement .status')
+  await cell(page, 'Your dunes', 'A1').click()
+  await expect(status).toHaveText('Sandcrawler placed.')
+  await page.getByRole('button', { name: /Sandcrawler/ }).click()
+  await cell(page, 'Your dunes', 'C1').click()
+  await expect(status).toHaveText('Sandcrawler rotated.')
+  await expect(cell(page, 'Your dunes', 'A5')).toHaveClass(/ship/)
+  await expect(cell(page, 'Your dunes', 'B1')).not.toHaveClass(/ship/)
+})

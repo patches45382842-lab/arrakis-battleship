@@ -26,6 +26,10 @@ interface PlacementProps {
   randomSeed: () => number
 }
 
+function nextUnplaced(list: Ship[]): string | null {
+  return FLEET.find((s) => !list.some((p) => p.id === s.id))?.id ?? null
+}
+
 const ERRORS = {
   'out-of-bounds': 'That runs off the edge of the dunes.',
   overlap: 'That overlaps another vessel.',
@@ -39,7 +43,7 @@ export function Placement({
   onStart,
   randomSeed,
 }: PlacementProps) {
-  const [selected, setSelected] = useState<string | null>(FLEET[0]!.id)
+  const [selected, setSelected] = useState<string | null>(() => nextUnplaced(ships))
   const [orientation, setOrientation] = useState<Orientation>('h')
   const [hover, setHover] = useState<Coord | null>(null)
   const [message, setMessage] = useState('Pick a vessel, then click the dunes to place it.')
@@ -57,12 +61,9 @@ export function Placement({
   const previewCells = preview ? shipCells(preview) : []
   const previewOk = preview ? validatePlacement(ships, preview) === null : false
 
-  const nextUnplaced = (list: Ship[]) =>
-    FLEET.find((s) => !list.some((p) => p.id === s.id))?.id ?? null
-
   const activate = (coord: Coord) => {
     const existing = shipAt(ships, coord)
-    if (existing && existing.id !== selected) {
+    if (existing) {
       const r = rotateShip(ships, existing.id)
       if (r.ok) {
         onShipsChange(r.ships)
