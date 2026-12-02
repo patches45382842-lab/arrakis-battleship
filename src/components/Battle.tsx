@@ -18,7 +18,13 @@ interface BattleProps {
   onFire: (coord: Coord) => void
 }
 
-function cellView(board: Board, coord: Coord, game: GameState, revealShips: boolean): CellView {
+function cellView(
+  board: Board,
+  coord: Coord,
+  game: GameState,
+  revealShips: boolean,
+  revealAtEnd = false,
+): CellView {
   const classes: string[] = []
   const mark = markAt(board, coord)
   const ship = shipAt(board.ships, coord)
@@ -26,6 +32,9 @@ function cellView(board: Board, coord: Coord, game: GameState, revealShips: bool
   if (revealShips && ship) {
     classes.push('ship')
     description = `your ${ship.name}`
+  } else if (revealAtEnd && ship) {
+    classes.push('ship', 'revealed')
+    description = `enemy ${ship.name}`
   }
   if (mark === 'miss') {
     classes.push('miss')
@@ -73,7 +82,7 @@ export function Battle({ game, onFire }: BattleProps) {
           </h2>
           <Grid
             label="Enemy dunes: choose a cell to fire on"
-            cell={(c) => cellView(game.ai, c, game, false)}
+            cell={(c) => cellView(game.ai, c, game, false, game.phase === 'over')}
             onActivate={onFire}
             onHover={setAim}
             active={yourTurn}

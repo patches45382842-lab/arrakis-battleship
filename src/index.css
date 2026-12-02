@@ -222,6 +222,11 @@ footer {
   border-color: var(--ship-edge);
 }
 
+.cell.ship.revealed {
+  background: #7d5a3a;
+  opacity: 0.8;
+}
+
 .cell.ship.selected {
   background: #8a5a30;
 }
