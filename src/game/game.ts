@@ -86,9 +86,14 @@ export function newGame(playerShips: Ship[], difficulty: Difficulty, seed: numbe
   }
 }
 
-function appendLog(state: GameState, entries: Omit<LogEntry, 'id' | 'round'>[]): LogEntry[] {
-  let id = state.log.length > 0 ? state.log[state.log.length - 1]!.id + 1 : 0
-  return [...state.log, ...entries.map((e) => ({ ...e, id: id++, round: state.round + 1 }))]
+/** `round` is the 1-based turn the entries happened in. */
+function appendLog(
+  log: LogEntry[],
+  round: number,
+  entries: Omit<LogEntry, 'id' | 'round'>[],
+): LogEntry[] {
+  let id = log.length > 0 ? log[log.length - 1]!.id + 1 : 0
+  return [...log, ...entries.map((e) => ({ ...e, id: id++, round }))]
 }
 
 function decideWinner(player: Board, ai: Board): Winner | null {
@@ -128,7 +133,7 @@ export function playerFire(state: GameState, coord: Coord): GameState {
     lastShot: { side: 'player', coord },
     phase: winner ? 'over' : 'aiTurn',
     winner,
-    log: appendLog(state, shotEntries('player', coord, result)),
+    log: appendLog(state.log, state.round + 1, shotEntries('player', coord, result)),
   }
 }
 
@@ -143,7 +148,7 @@ export function aiFire(state: GameState): GameState {
     player: result.board,
     lastShot: { side: 'ai', coord },
     lastWorm: null,
-    log: appendLog(state, shotEntries('ai', coord, result)),
+    log: appendLog(state.log, state.round + 1, shotEntries('ai', coord, result)),
   }
   const winner = decideWinner(next.player, next.ai)
   if (winner) return { ...next, rngState: rng.state, phase: 'over', winner }
@@ -182,7 +187,7 @@ function endRound(state: GameState, rng: ReturnType<typeof createRng>): GameStat
       ai: onAi.board,
       pendingWorm: null,
       lastWorm: cells,
-      log: appendLog(state, entries),
+      log: appendLog(next.log, round, entries),
     }
     const winner = decideWinner(next.player, next.ai)
     if (winner) return { ...next, phase: 'over', winner }
@@ -194,7 +199,7 @@ function endRound(state: GameState, rng: ReturnType<typeof createRng>): GameStat
     next = {
       ...next,
       pendingWorm: cells,
-      log: appendLog(next, [
+      log: appendLog(next.log, round, [
         {
           text: `Wormsign! The sand trembles at ${label}. It strikes after next turn.`,
           tone: 'worm',

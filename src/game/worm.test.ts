@@ -140,3 +140,14 @@ describe('worm damage', () => {
     expect(next.winner).toBe('draw')
   })
 })
+
+describe('worm log', () => {
+  it('labels the wormsign with the turn it appeared in', () => {
+    const next = aiFire(gameWith({ phase: 'aiTurn', round: 3 }))
+    const shot = next.log.at(-2)!
+    const warning = next.log.at(-1)!
+    expect(warning.text).toMatch(/^Wormsign!/)
+    expect(warning.round).toBe(shot.round)
+    expect(warning.round).toBe(4)
+  })
+})
