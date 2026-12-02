@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { shipCells } from './board'
 import { aiFire, gameReducer, newGame, playerFire } from './game'
-import { gameWith, rowFleet } from './testUtils'
+import { boardWithHits, gameWith, rowFleet } from './testUtils'
 
 describe('turn flow', () => {
   it('rejects an incomplete player fleet', () => {
@@ -54,5 +54,40 @@ describe('turn flow', () => {
     expect(s.phase).toBe('over')
     expect(s.winner).toBe('player')
     expect(s.log.at(-1)?.text).toBe('Enemy Ornithopter: Lost to the desert.')
+  })
+})
+
+describe('game over', () => {
+  it('cancels a pending worm when a shot ends the game', () => {
+    const fleet = rowFleet()
+    const cells = fleet.flatMap(shipCells)
+    const last = cells.at(-1)!
+    const ai = boardWithHits(fleet, cells.slice(0, -1))
+    const line = [
+      { row: 9, col: 5 },
+      { row: 9, col: 6 },
+      { row: 9, col: 7 },
+    ]
+    const over = playerFire(gameWith({ ai, round: 9, pendingWorm: line }), last)
+    expect(over.winner).toBe('player')
+    expect(over.pendingWorm).toBeNull()
+  })
+
+  it('cancels a pending worm when the AI ends the game', () => {
+    const fleet = rowFleet()
+    const cells = fleet.flatMap(shipCells)
+    const player = boardWithHits(fleet, cells.slice(0, -1))
+    // Every other cell is already a miss, so the AI's only legal shot is the last ship cell.
+    for (let r = 0; r < 10; r++)
+      for (let c = 0; c < 10; c++) if (player.marks[r]![c] === 'empty') player.marks[r]![c] = 'miss'
+    player.marks[cells.at(-1)!.row]![cells.at(-1)!.col] = 'empty'
+    const line = [
+      { row: 9, col: 5 },
+      { row: 9, col: 6 },
+      { row: 9, col: 7 },
+    ]
+    const over = aiFire(gameWith({ player, phase: 'aiTurn', round: 9, pendingWorm: line }))
+    expect(over.winner).toBe('ai')
+    expect(over.pendingWorm).toBeNull()
   })
 })

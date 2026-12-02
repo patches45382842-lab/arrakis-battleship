@@ -105,6 +105,11 @@ function decideWinner(player: Board, ai: Board): Winner | null {
   return null
 }
 
+/** Ends the game. A worm that has not struck yet never will, so its warning is cleared. */
+function finish(state: GameState, winner: Winner): GameState {
+  return { ...state, phase: 'over', winner, pendingWorm: null }
+}
+
 function shotEntries(shooter: Side, coord: Coord, result: ReturnType<typeof fireAt>) {
   const who = shooter === 'player' ? 'You fire' : 'The enemy fires'
   const owner = shooter === 'player' ? 'Enemy' : 'Your'
@@ -126,15 +131,15 @@ export function playerFire(state: GameState, coord: Coord): GameState {
   const result = fireAt(state.ai, coord)
   if (result.kind === 'invalid') return state
   const ai = result.board
-  const winner = decideWinner(state.player, ai)
-  return {
+  const next: GameState = {
     ...state,
     ai,
     lastShot: { side: 'player', coord },
-    phase: winner ? 'over' : 'aiTurn',
-    winner,
+    phase: 'aiTurn',
     log: appendLog(state.log, state.round + 1, shotEntries('player', coord, result)),
   }
+  const winner = decideWinner(state.player, ai)
+  return winner ? finish(next, winner) : next
 }
 
 export function aiFire(state: GameState): GameState {
@@ -151,7 +156,7 @@ export function aiFire(state: GameState): GameState {
     log: appendLog(state.log, state.round + 1, shotEntries('ai', coord, result)),
   }
   const winner = decideWinner(next.player, next.ai)
-  if (winner) return { ...next, rngState: rng.state, phase: 'over', winner }
+  if (winner) return finish({ ...next, rngState: rng.state }, winner)
 
   next = endRound(next, rng)
   return { ...next, rngState: rng.state }
@@ -190,7 +195,7 @@ function endRound(state: GameState, rng: ReturnType<typeof createRng>): GameStat
       log: appendLog(next.log, round, entries),
     }
     const winner = decideWinner(next.player, next.ai)
-    if (winner) return { ...next, phase: 'over', winner }
+    if (winner) return finish(next, winner)
   }
 
   if (isWarningRound(round)) {
