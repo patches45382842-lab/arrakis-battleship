@@ -19,6 +19,17 @@ test('rejects ships off the edge and overlapping, accepts flush placements', asy
   await expect(page.locator('.placement .cell.ship')).toHaveCount(9)
 })
 
+test('every ship cell is drawn as a ship', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Randomize' }).click()
+  const ships = page.locator('.placement .cell.ship')
+  await expect(ships).toHaveCount(17)
+  const colours = await ships.evaluateAll((els) =>
+    els.map((el) => getComputedStyle(el).backgroundImage + getComputedStyle(el).backgroundColor),
+  )
+  expect(new Set(colours).size).toBe(1)
+})
+
 test('start is disabled until the whole fleet is placed', async ({ page }) => {
   await page.goto('/')
   const start = page.getByRole('button', { name: 'Start battle' })

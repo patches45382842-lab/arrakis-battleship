@@ -75,7 +75,7 @@ export function Grid({ label, cell, onActivate, onHover, active }: GridProps) {
                   key={col}
                   type="button"
                   role="gridcell"
-                  className={['cell', ...view.classes].join(' ')}
+                  className={['cell', (row + col) % 2 ? 'alt' : '', ...view.classes].join(' ')}
                   data-row={row}
                   data-col={col}
                   tabIndex={focused ? 0 : -1}

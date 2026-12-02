@@ -197,8 +197,8 @@ footer {
   background: linear-gradient(160deg, var(--sand) 0%, var(--sand-2) 100%);
 }
 
-.grid-row:nth-child(odd) .cell:nth-of-type(even),
-.grid-row:nth-child(even) .cell:nth-of-type(odd) {
+/* Same specificity as the state classes below, so ships, hits and previews always win. */
+.cell.alt {
   background: linear-gradient(160deg, var(--sand-2) 0%, var(--sand-dark) 140%);
 }
 
